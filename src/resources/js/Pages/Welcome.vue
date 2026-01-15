@@ -1,26 +1,7 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { Line } from 'vue-chartjs'
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-} from 'chart.js'
-
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-)
+import { ref } from 'vue'
+import ChartTemplate from '../Components/Chart.vue'
+import TableTemplate from '../Components/Table.vue'
 
 interface TradeData {
   trade_id: string
@@ -143,103 +124,37 @@ const mockData = ref<TradeData[]>([
   }
 ])
 
-const chartData = computed(() => ({
-  labels: mockData.value.map(d => d.trade_id),
-  datasets: [
-    {
-      label: 'Price',
-      backgroundColor: '#3b82f6',
-      borderColor: '#3b82f6',
-      data: mockData.value.map(d => d.price),
-      tension: 0.4
-    },
-    {
-      label: 'Ask',
-      backgroundColor: '#10b981',
-      borderColor: '#10b981',
-      data: mockData.value.map(d => d.ask),
-      tension: 0.4
-    },
-    {
-      label: 'Bid',
-      backgroundColor: '#f59e0b',
-      borderColor: '#f59e0b',
-      data: mockData.value.map(d => d.bid),
-      tension: 0.4
-    }
-  ]
-}))
+const trade = ref<TradeData[]>([]);
 
-const chartOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: {
-      position: 'top' as const,
-    },
-    title: {
-      display: true,
-      text: 'Trade Price Chart'
-    }
-  },
-  scales: {
-    y: {
-      beginAtZero: false
-    }
+const loading = ref<boolean>(false);
+
+const error = ref<string | null>(null);
+
+onMounted(() => {
+
+});
+
+const fetchTrades = async(): Promise<void> => {
+  loading.value = true;
+  error.value = null
+
+  try {
+    const response = await axios.get<Tick[]>('/api/trades');
+    trade.value = response.data;
+  } catch (err) {
+    const axiosError = err as axiosError;
+    error.value = "Failed to load resource"
+  } finally {
+    loading.value = false;
   }
 }
+
 </script>
 
 <template>
-  <div class="container bg-[#FDFDFC] dark:bg-[#0a0a0a] text-[#1b1b18] flex p-6 lg:p-8 items-center lg:justify-center min-h-screen flex-col">
-    <div class="chart-section">
-      <div class="chart-wrapper">
-        <Line :data="chartData" :options="chartOptions" />
-      </div>
-    </div>
-
-    <div class="table-section">
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Trade ID</th>
-              <th>Ask</th>
-              <th>Bid</th>
-              <th>Volume</th>
-              <th>Price</th>
-              <th>Size</th>
-              <th>RFQ Volume</th>
-              <th>Diff Ask/Bid</th>
-              <th>Diff Ask/Price</th>
-              <th>Diff Bid/Price</th>
-              <th>Record Time</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="trade in mockData" :key="trade.trade_id">
-              <td>{{ trade.trade_id }}</td>
-              <td>{{ trade.ask.toFixed(2) }}</td>
-              <td>{{ trade.bid.toFixed(2) }}</td>
-              <td>{{ trade.volume }}</td>
-              <td>{{ trade.price.toFixed(2) }}</td>
-              <td>{{ trade.size }}</td>
-              <td>{{ trade.rfq_volume }}</td>
-              <td :class="{ 'positive': trade.diff_ask_bid > 0, 'negative': trade.diff_ask_bid < 0 }">
-                {{ trade.diff_ask_bid.toFixed(2) }}
-              </td>
-              <td :class="{ 'positive': trade.diff_ask_price > 0, 'negative': trade.diff_ask_price < 0 }">
-                {{ trade.diff_ask_price.toFixed(2) }}
-              </td>
-              <td :class="{ 'positive': trade.diff_bid_price > 0, 'negative': trade.diff_bid_price < 0 }">
-                {{ trade.diff_bid_price.toFixed(2) }}
-              </td>
-              <td>{{ trade.record_time }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+  <div class="container">
+    <ChartTemplate :data="mockData" />
+    <TableTemplate :data="mockData" />
   </div>
 </template>
 
@@ -253,85 +168,9 @@ const chartOptions = {
   background: #0f172a;
 }
 
-.chart-section {
-  background: #1e293b;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-}
-
-.chart-wrapper {
-  height: 600px;
-}
-
-.table-section {
-  background: #1e293b;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-}
-
-.table-wrapper {
-  overflow-x: auto;
-  overflow-y: auto;
-  max-height: 600px;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-thead {
-  position: sticky;
-  top: 0;
-  background: #334155;
-  z-index: 10;
-}
-
-th {
-  padding: 12px 16px;
-  text-align: left;
-  font-weight: 600;
-  color: #f1f5f9;
-  border-bottom: 2px solid #475569;
-  white-space: nowrap;
-}
-
-td {
-  padding: 12px 16px;
-  border-bottom: 1px solid #334155;
-  color: #cbd5e1;
-  white-space: nowrap;
-}
-
-tbody tr {
-  transition: background-color 0.2s;
-}
-
-tbody tr:hover {
-  background: #2d3748;
-}
-
-.positive {
-  color: #10b981;
-  font-weight: 500;
-}
-
-.negative {
-  color: #ef4444;
-  font-weight: 500;
-}
-
 @media (max-width: 1280px) {
   .container {
     grid-template-columns: 1fr;
-  }
-
-  .chart-wrapper {
-    height: 400px;
   }
 }
 </style>

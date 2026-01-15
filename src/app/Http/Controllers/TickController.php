@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Tick;
 use Illuminate\Http\Request;
-
+use App\Http\Resources\TickResourse;
 class TickController extends Controller
 {
     /**
@@ -12,7 +12,7 @@ class TickController extends Controller
      */
     public function index()
     {
-        //
+        return new TickResourse( Tick::paginate(40) );
     }
 
     /**
