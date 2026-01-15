@@ -14,17 +14,19 @@ return new class extends Migration
         Schema::create('ticks', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('trade_id');
-            $table->float('ask');
-            $table->float('bid');
-            $table->float('volume');
-            $table->float('price');
-            $table->float('size');
-            $table->float('rfq_volume');
-            $table->timestamp('time');
+            $table->float('ask')->nullable();
+            $table->float('bid')->nullable();
+            $table->float('volume')->nullable();
+            $table->float('price')->nullable();
+            $table->float('size')->nullable();
+            $table->float('rfq_volume')->nullable();
+            $table->timestamp('time')->nullable();
             $table->float('diff_ask_bid')->default(0);
             $table->float('diff_ask_price')->default(0);
             $table->float('diff_bid_price')->default(0);
             $table->timestamps();
+
+            $table->unique(['trade_id', 'time']);
         });
     }
 

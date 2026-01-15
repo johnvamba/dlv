@@ -26,6 +26,23 @@ services:
     networks:
       - webee_laravel
 
+  scheduler:
+    build: .
+    user: root
+    container_name: laravel_scheduler
+    command: >
+      sh -c "
+      echo '* * * * * cd /var/www && php artisan schedule:run >> /proc/1/fd/1 2>&1'
+      | crontab -
+      && cron -f
+      "
+    volumes:
+      - ./src:/var/www
+    depends_on:
+      - app
+    networks:
+      - webee_laravel
+
   mysql:
     image: mysql:8.0
     container_name: laravel_mysql

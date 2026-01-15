@@ -4,6 +4,7 @@ WORKDIR /var/www
 
 # System dependencies
 RUN apt-get update && apt-get install -y \
+    cron \
     git \
     curl \
     unzip \
@@ -20,7 +21,7 @@ RUN apt-get update && apt-get install -y \
     pcntl \
     bcmath \
     gd \
-    zip
+    zip 
 
 # Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
