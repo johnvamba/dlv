@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import ChartTemplate from '../Components/Chart.vue'
 import TableTemplate from '../Components/Table.vue'
 
@@ -125,13 +125,14 @@ const mockData = ref<TradeData[]>([
 ])
 
 const trade = ref<TradeData[]>([]);
+const pagination = ref<array>([]);
 
 const loading = ref<boolean>(false);
 
 const error = ref<string | null>(null);
 
 onMounted(() => {
-
+  fetchTrades();
 });
 
 const fetchTrades = async(): Promise<void> => {
@@ -140,7 +141,7 @@ const fetchTrades = async(): Promise<void> => {
 
   try {
     const response = await axios.get<Tick[]>('/api/trades');
-    trade.value = response.data;
+    trade.value = response.data.data;
   } catch (err) {
     const axiosError = err as axiosError;
     error.value = "Failed to load resource"
@@ -153,8 +154,8 @@ const fetchTrades = async(): Promise<void> => {
 
 <template>
   <div class="container">
-    <ChartTemplate :data="mockData" />
-    <TableTemplate :data="mockData" />
+    <ChartTemplate :data="trade" :loading="loading"/>
+    <TableTemplate :data="trade" :loading="loading"/>
   </div>
 </template>
 
@@ -168,9 +169,4 @@ const fetchTrades = async(): Promise<void> => {
   background: #0f172a;
 }
 
-@media (max-width: 1280px) {
-  .container {
-    grid-template-columns: 1fr;
-  }
-}
 </style>

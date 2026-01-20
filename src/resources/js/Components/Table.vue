@@ -48,7 +48,7 @@ defineProps<Props>()
             <td>{{ trade.price.toFixed(2) }}</td>
             <td>{{ trade.size }}</td>
             <td>{{ trade.rfq_volume }}</td>
-            <td>{{ trade.record_time }}</td>
+            <td>{{ trade.time }}</td>
             <td :class="{ 'positive': trade.diff_ask_bid > 0, 'negative': trade.diff_ask_bid < 0 }">
               {{ trade.diff_ask_bid.toFixed(2) }}
             </td>
